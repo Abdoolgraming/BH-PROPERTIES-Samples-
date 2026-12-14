@@ -46,8 +46,8 @@ export function createPlotLabelTexture(
     ctx.lineWidth = 6;
     ctx.strokeRect(8, 16, 240, 96);
 
-    ctx.fillStyle = '#0F172A';
-    ctx.font = '700 48px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#0E1A33';
+    ctx.font = '700 46px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, 128, 66);

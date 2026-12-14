@@ -17,6 +17,7 @@ import { buildWhatsAppLink, formatNaira, trackEvent } from '../../utils/whatsapp
 interface Estate3DExplorerProps {
   project: Project;
   compactHero?: boolean;
+  preferredTypeId?: string;
   onSelectUnit?: (unit: Unit) => void;
   onBookUnit?: (unit: Unit) => void;
 }
@@ -26,6 +27,7 @@ const _vec2 = new THREE.Vector2();
 export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
   project,
   compactHero = false,
+  preferredTypeId,
   onSelectUnit,
   onBookUnit,
 }) => {
@@ -34,9 +36,15 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
 
   const [webglSupported] = useState<boolean>(() => isWebGLAvailable());
   const [statusFilter, setStatusFilter] = useState<'all' | Status>('all');
-  const [selectedUnit, setSelectedUnit] = useState<Unit | null>(
-    () => project.units.find((u) => u.status === 'available') || project.units[0] || null
-  );
+  const [selectedUnit, setSelectedUnit] = useState<Unit | null>(() => {
+    if (preferredTypeId) {
+      const match =
+        project.units.find((u) => u.typeId === preferredTypeId && u.status === 'available') ||
+        project.units.find((u) => u.typeId === preferredTypeId);
+      if (match) return match;
+    }
+    return project.units.find((u) => u.status === 'available') || project.units[0] || null;
+  });
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [topView, setTopView] = useState<boolean>(false);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
@@ -72,6 +80,16 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
   }, [onSelectUnit]);
 
   useEffect(() => {
+    if (!preferredTypeId) return;
+    const match =
+      project.units.find((u) => u.typeId === preferredTypeId && u.status === 'available') ||
+      project.units.find((u) => u.typeId === preferredTypeId);
+    if (match) {
+      setSelectedUnit(match);
+    }
+  }, [preferredTypeId, project.units]);
+
+  useEffect(() => {
     unitsRef.current = project.units;
     if (selectedUnit) {
       const fresh = project.units.find((u) => u.id === selectedUnit.id);
@@ -90,9 +108,9 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
     const height = Math.max(mountEl.clientHeight, 320);
 
     const scene = new THREE.Scene();
-    const skyColor = new THREE.Color(0xf4f3ef);
+    const skyColor = new THREE.Color(0xf7f3ec);
     scene.background = skyColor;
-    scene.fog = new THREE.Fog(0xf4f3ef, 30, 78);
+    scene.fog = new THREE.Fog(0xf7f3ec, 30, 78);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 150);
     camera.position.set(16, 15, 19);
@@ -192,7 +210,7 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
 
     // Composite Gatehouse Assembly at South Entrance
     const gateGroup = new THREE.Group();
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.1 });
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x0e1a33, roughness: 0.65, metalness: 0.1 });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.25 });
     const pillarGeo = new THREE.BoxGeometry(0.65, 1.9, 0.65);
     const archGeo = new THREE.BoxGeometry(4.2, 0.45, 0.9);
@@ -229,7 +247,7 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
     scene.add(northWall, westWall, eastWall);
     disposables.push(wallMat, wallNSGeo, wallEWGeo);
 
-    // Instanced Trees along estate boulevard & perimeter (desaturated olive-sage architectural foliage)
+    // Instanced Trees along estate boulevard & perimeter
     const treePositions: Array<[number, number]> = [
       [-12.8, -9.8], [-12.8, -5.0], [-12.8, 0.5], [-12.8, 6.0], [-12.8, 10.2],
       [13.4, -9.8], [13.4, -5.0], [13.4, 0.5], [13.4, 6.0], [13.4, 10.2],
@@ -273,11 +291,11 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
 
     // Shared geometries/materials for composite plot models
     const houseBodyMat = new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.65, metalness: 0.03 });
-    const houseRoofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.15 });
+    const houseRoofMat = new THREE.MeshStandardMaterial({ color: 0x0e1a33, roughness: 0.55, metalness: 0.15 });
     const windowMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.2, metalness: 0.5 });
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 0.78, metalness: 0.08 });
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.6 });
-    const flagMat = new THREE.MeshStandardMaterial({ color: 0x2e6f5e, roughness: 0.7, side: THREE.DoubleSide });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xb8893b, roughness: 0.78, metalness: 0.08 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x0e1a33, roughness: 0.35, metalness: 0.6 });
+    const flagMat = new THREE.MeshStandardMaterial({ color: 0x1f8a5b, roughness: 0.7, side: THREE.DoubleSide });
     disposables.push(houseBodyMat, houseRoofMat, windowMat, frameMat, poleMat, flagMat);
 
     interface PlotVisual {
@@ -318,7 +336,6 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
       plotGroup.add(padMesh);
       disposables.push(padGeo, padMat);
 
-      // Plot number label on top of plot
       const labelTex = createPlotLabelTexture(unit.id, statusHex, maxAniso);
       const labelGeo = new THREE.PlaneGeometry(1.5, 0.75);
       const labelMat = new THREE.MeshBasicMaterial({ map: labelTex });
@@ -331,7 +348,6 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
       let flagMesh: THREE.Mesh | undefined;
 
       if (unit.status === 'sold') {
-        // Composite completed duplex house (plinth + main volume + pitched roof + windows + porch)
         const plinthGeo = new THREE.BoxGeometry(w * 0.62, 0.15, d * 0.48);
         const plinth = new THREE.Mesh(plinthGeo, wallMat);
         plinth.position.set(0, 0.25, -d * 0.1);
@@ -354,7 +370,6 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
         plotGroup.add(plinth, body, roof, win);
         disposables.push(plinthGeo, bodyGeo, roofGeo, winGeo);
       } else if (unit.status === 'reserved') {
-        // Composite building frame (slab + 4 columns + lintel ring)
         const slabGeo = new THREE.BoxGeometry(w * 0.58, 0.12, d * 0.44);
         const slab = new THREE.Mesh(slabGeo, wallMat);
         slab.position.set(0, 0.24, -d * 0.1);
@@ -379,7 +394,6 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
         plotGroup.add(slab, lintel);
         disposables.push(slabGeo, colGeo, lintelGeo);
       } else {
-        // Available plot: corner boundary markers + waving teal flag
         const poleGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.25, 6);
         const pole = new THREE.Mesh(poleGeo, poleMat);
         pole.position.set(0, 0.8, -d * 0.12);
@@ -510,7 +524,6 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
       const elapsed = clock.getElapsedTime();
 
       if (isVisible) {
-        // Apply camera presets & zoom controls smoothly
         if (resetCamRef.current) {
           camera.position.set(16, 15, 19);
           controls.target.set(0, 0.5, 0);
@@ -530,7 +543,6 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
         controls.autoRotate = autoRotateRef.current && !isSoftwareGl;
         controls.update();
 
-        // Update plot hover lift, filter fade, and flag wave
         const activeFilter = filterRef.current;
         const currentSelected = selectedIdRef.current;
 
@@ -590,9 +602,13 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
 
   if (!webglSupported) {
     return (
-      <div className="rounded-2xl border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-        <p className="text-sm font-semibold text-[#16183D] dark:text-white">
-          3D view unavailable on this device — showing plot availability list
+      <div
+        role="region"
+        aria-label="Hutu Crest Estate plot availability list"
+        className="rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] p-6"
+      >
+        <p className="text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+          3D map unavailable on this device — showing plot availability list
         </p>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {project.units.map((u) => (
@@ -600,11 +616,15 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
               key={u.id}
               type="button"
               onClick={() => setSelectedUnit(u)}
-              className="rounded-xl border border-neutral-200 dark:border-slate-700 p-4 text-left cursor-pointer"
+              className="rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] p-4 text-left cursor-pointer"
             >
-              <p className="font-mono text-sm font-bold">{u.id}</p>
-              <p className="text-xs capitalize text-neutral-600 dark:text-slate-300">{u.status}</p>
-              <p className="mt-1 font-mono text-sm font-semibold">{formatNaira(u.price)}</p>
+              <p className="text-sm font-bold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
+                {u.id}
+              </p>
+              <p className="text-xs capitalize text-[#4A5568] dark:text-slate-300">{u.status}</p>
+              <p className="mt-1 text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
+                {formatNaira(u.price)}
+              </p>
             </button>
           ))}
         </div>
@@ -612,17 +632,19 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
     );
   }
 
-  // Compact Hero mode: clean rotating 3D estate with minimal drag hint
   if (compactHero) {
     return (
       <div
         ref={containerRef}
-        className="relative h-full min-h-[340px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F4F3EF]"
+        role="region"
+        aria-label={`${project.name} 3D estate view`}
+        data-hide-floating-wa="true"
+        className="relative h-full min-h-[340px] w-full overflow-hidden rounded-[14px] border border-[#E6DFD2]/30 bg-[#F7F3EC]"
       >
         <div ref={mountRef} className="h-full min-h-[340px] w-full" />
-        <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-lg bg-white/95 dark:bg-slate-900/95 px-3.5 py-2 text-xs font-medium text-[#16183D] dark:text-white border border-slate-200 dark:border-slate-700">
+        <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-[14px] bg-[#0E1A33]/92 px-3.5 py-2 text-xs font-medium text-[#F7F3EC]">
           <span>{project.name} · Drag to rotate 3D estate</span>
-          <span className="font-mono tabular-nums text-[#2E6F5E] dark:text-emerald-400 font-semibold">
+          <span className="tabular-nums text-emerald-300 font-semibold">
             {counts.avail} Available
           </span>
         </div>
@@ -631,8 +653,13 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Status Filter Chips & Legend */}
+    <div
+      className="space-y-6"
+      role="region"
+      aria-label="Hutu Crest Estate Interactive 3D Plot Map"
+      data-hide-floating-wa="true"
+    >
+      {/* Status Filter Pills & Legend */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter plots by status">
           {(
@@ -649,26 +676,26 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
                 key={chip.id}
                 type="button"
                 onClick={() => setStatusFilter(chip.id)}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8893B] ${
                   active
-                    ? 'border-[#2E3192] bg-[#2E3192] text-white'
-                    : 'border-neutral-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[#16183D] dark:text-slate-100 hover:border-[#0369A8]'
+                    ? 'border-[#B8893B] bg-[#B8893B] text-[#0E1A33]'
+                    : 'border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-[#0E1A33] dark:text-[#F7F3EC] hover:border-[#B8893B]'
                 }`}
               >
                 {'color' in chip && (
                   <span
-                    className="h-2.5 w-2.5 rounded-sm shrink-0"
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: chip.color }}
                   />
                 )}
-                <span>{chip.label}</span>
+                <span className="tabular-nums">{chip.label}</span>
               </button>
             );
           })}
         </div>
 
-        <p className="text-xs text-neutral-600 dark:text-slate-400">
-          Tap or click any plot on the 3D map to view its size, price, and WhatsApp options.
+        <p className="text-xs text-[#4A5568] dark:text-slate-300">
+          Tap or click any plot on the 3D map to inspect size, price, and availability.
         </p>
       </div>
 
@@ -676,38 +703,38 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div
           ref={containerRef}
-          className="relative min-h-[430px] overflow-hidden rounded-2xl border border-neutral-200 dark:border-slate-800 bg-[#E6F0F8] lg:col-span-8"
+          className="relative min-h-[420px] overflow-hidden rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC] lg:col-span-8 shadow-[0_8px_30px_rgba(14,26,51,0.08)]"
         >
-          <div ref={mountRef} className="h-[460px] w-full sm:h-[520px]" />
+          <div ref={mountRef} className="h-[430px] w-full sm:h-[500px]" />
 
-          {/* Clean Top-Left Spec Label (Non-occluding) */}
-          <div className="pointer-events-none absolute top-3 left-3 rounded-xl bg-white/95 dark:bg-[#16183D]/95 px-3 py-1.5 text-xs font-medium text-[#16183D] dark:text-white border border-neutral-200 dark:border-slate-700">
+          {/* Clean Top-Left Spec Label */}
+          <div className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/95 dark:bg-[#0E1A33]/95 px-3.5 py-1.5 text-xs font-semibold text-[#0E1A33] dark:text-[#F7F3EC] border border-[#E6DFD2] dark:border-[#223254]">
             <span>{project.name}</span>
-            <span aria-hidden="true" className="mx-1.5 text-neutral-400">
+            <span aria-hidden="true" className="mx-1.5 opacity-50">
               ·
             </span>
-            <span className="text-neutral-500 dark:text-slate-300">Sample Plot Layout</span>
+            <span className="text-[#4A5568] dark:text-slate-300 font-medium">3D Plot Layout</span>
           </div>
 
-          {/* Unified Collapsible Bottom Control Dock (Zero Mid-Screen Occlusion, No backdrop-filter) */}
+          {/* Unified Collapsible Bottom Control Dock */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center max-w-[94%]">
             <button
               type="button"
               onClick={() => setDockCollapsed((prev) => !prev)}
-              className="mb-1 rounded-t-lg border border-b-0 border-neutral-300 dark:border-slate-700 bg-white dark:bg-[#16183D] px-3 py-1 text-[11px] font-semibold text-[#16183D] dark:text-white cursor-pointer"
+              className="mb-1 rounded-t-[14px] border border-b-0 border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#0E1A33] px-3.5 py-1 text-xs font-semibold text-[#0E1A33] dark:text-[#F7F3EC] cursor-pointer"
             >
-              {dockCollapsed ? '▴ Show 3D Controls' : '▾ Hide Controls'}
+              {dockCollapsed ? 'Show 3D Controls' : 'Hide Controls'}
             </button>
 
             {!dockCollapsed && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-neutral-300 dark:border-slate-700 bg-white dark:bg-[#16183D] p-1.5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#0E1A33] p-1.5 shadow-[0_8px_30px_rgba(14,26,51,0.12)]">
                 <button
                   type="button"
                   onClick={() => {
                     zoomDeltaRef.current = 1;
                   }}
                   aria-label="Zoom in"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#16183D] dark:text-white hover:bg-[#E6F0F8] dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-[#0E1A33] dark:text-[#F7F3EC] hover:bg-[#F7F3EC] dark:hover:bg-[#16284D] cursor-pointer"
                 >
                   <ZoomIn className="h-4 w-4" />
                 </button>
@@ -717,17 +744,17 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
                     zoomDeltaRef.current = -1;
                   }}
                   aria-label="Zoom out"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#16183D] dark:text-white hover:bg-[#E6F0F8] dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-[#0E1A33] dark:text-[#F7F3EC] hover:bg-[#F7F3EC] dark:hover:bg-[#16284D] cursor-pointer"
                 >
                   <ZoomOut className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setTopView((prev) => !prev)}
-                  className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold cursor-pointer whitespace-nowrap ${
                     topView
-                      ? 'bg-[#2E3192] text-white'
-                      : 'text-[#16183D] dark:text-white hover:bg-[#E6F0F8] dark:hover:bg-slate-800'
+                      ? 'bg-[#0E1A33] text-[#F7F3EC] dark:bg-[#B8893B] dark:text-[#0E1A33]'
+                      : 'text-[#0E1A33] dark:text-[#F7F3EC] hover:bg-[#F7F3EC] dark:hover:bg-[#16284D]'
                   }`}
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
@@ -736,10 +763,10 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
                 <button
                   type="button"
                   onClick={() => setAutoRotate((prev) => !prev)}
-                  className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold cursor-pointer whitespace-nowrap ${
                     autoRotate
-                      ? 'bg-[#0369A8] text-white'
-                      : 'text-[#16183D] dark:text-white hover:bg-[#E6F0F8] dark:hover:bg-slate-800'
+                      ? 'bg-[#1F8A5B] text-white'
+                      : 'text-[#0E1A33] dark:text-[#F7F3EC] hover:bg-[#F7F3EC] dark:hover:bg-[#16284D]'
                   }`}
                 >
                   {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -752,7 +779,7 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
                     resetCamRef.current = true;
                   }}
                   aria-label="Reset camera"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#16183D] dark:text-white hover:bg-[#E6F0F8] dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-[#0E1A33] dark:text-[#F7F3EC] hover:bg-[#F7F3EC] dark:hover:bg-[#16284D] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -762,14 +789,14 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
         </div>
 
         {/* Plot Details Panel */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 lg:col-span-4">
+        <div className="flex flex-col justify-between rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] p-6 lg:col-span-4 shadow-[0_8px_30px_rgba(14,26,51,0.08)]">
           {selectedUnit ? (
             <div>
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-mono font-semibold text-slate-500 dark:text-slate-400">
-                  Plot {selectedUnit.id} · Sample Layout
+                <span className="font-bold text-[#9E7430] dark:text-[#B8893B] tabular-nums">
+                  Plot {selectedUnit.id}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#16183D] dark:text-slate-200 capitalize">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0E1A33] dark:text-[#F7F3EC] capitalize">
                   <span
                     className="w-2 h-2 rounded-full"
                     style={{ backgroundColor: STATUS_COLORS[selectedUnit.status] }}
@@ -778,43 +805,43 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
                 </span>
               </div>
 
-              <h3 className="mt-3 text-2xl font-bold text-[#16183D] dark:text-white">
+              <h3 className="mt-3 font-display text-2xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
                 {selectedType?.name || 'Residential Plot'}
               </h3>
 
-              <p className="mt-2 font-mono text-2xl font-bold text-[#16183D] dark:text-white tabular-nums">
+              <p className="mt-2 font-display text-2xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
                 {formatNaira(selectedUnit.price)}
               </p>
 
-              <dl className="mt-5 divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800 text-sm">
+              <dl className="mt-5 divide-y divide-[#E6DFD2] dark:divide-[#223254] border-y border-[#E6DFD2] dark:border-[#223254] text-sm">
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500 dark:text-slate-400">Plot Size</dt>
-                  <dd className="font-mono font-semibold text-[#16183D] dark:text-white tabular-nums">
+                  <dt className="text-[#4A5568] dark:text-slate-300">Plot Size</dt>
+                  <dd className="font-semibold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
                     {selectedType?.sizeSqm || 300} sqm
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500 dark:text-slate-400">Dimensions</dt>
-                  <dd className="font-mono font-semibold text-[#16183D] dark:text-white">
+                  <dt className="text-[#4A5568] dark:text-slate-300">Dimensions</dt>
+                  <dd className="font-semibold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
                     {selectedUnit.dimensions || '15m × 20m'}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5 gap-3">
-                  <dt className="text-slate-500 dark:text-slate-400 shrink-0">Road Access</dt>
-                  <dd className="text-right font-medium text-[#16183D] dark:text-white">
+                  <dt className="text-[#4A5568] dark:text-slate-300 shrink-0">Road Access</dt>
+                  <dd className="text-right font-medium text-[#0E1A33] dark:text-[#F7F3EC]">
                     {selectedUnit.roadAccess || 'Central Estate Boulevard'}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500 dark:text-slate-400">Initial Deposit (50%)</dt>
-                  <dd className="font-mono font-semibold text-[#16183D] dark:text-white tabular-nums">
+                  <dt className="text-[#4A5568] dark:text-slate-300">Initial Deposit (50%)</dt>
+                  <dd className="font-semibold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
                     {formatNaira(Math.round(selectedUnit.price * 0.5))}
                   </dd>
                 </div>
               </dl>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-slate-500">
+            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-[#4A5568] dark:text-slate-300">
               <Eye className="h-8 w-8 mb-2 opacity-60" />
               <p>Select any plot on the 3D map to inspect its price and details.</p>
             </div>
@@ -825,7 +852,7 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
               <button
                 type="button"
                 onClick={() => onBookUnit?.(selectedUnit)}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#16183D] dark:bg-[#2E3192] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2E3192] cursor-pointer"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] px-4 py-3 text-sm font-bold text-[#0E1A33] transition-colors cursor-pointer"
               >
                 Book a visit for {selectedUnit.id}
               </button>
@@ -841,7 +868,7 @@ export const Estate3DExplorer: React.FC<Estate3DExplorerProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent('WhatsAppClick', { unit: selectedUnit.id })}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm font-semibold text-[#16183D] dark:text-white transition hover:bg-slate-50 dark:hover:bg-slate-700"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC] dark:bg-[#0B1427] px-4 py-3 text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] transition hover:border-[#B8893B]"
               >
                 Ask on WhatsApp
               </a>

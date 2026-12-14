@@ -1,48 +1,77 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
-  Building2,
-  Calculator,
+  Check,
   ChevronDown,
-  Compass,
-  FileCheck2,
-  Film,
-  Landmark,
+  FileSpreadsheet,
   MapPin,
   MessageCircle,
+  Play,
+  ReceiptText,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import { BookingForm } from '../components/bh/BookingForm';
+import type { EstateTourTab } from '../components/bh/LazyEstateTourSection';
 import { Layout } from '../components/bh/Layout';
-import { ReferralWidget } from '../components/bh/ReferralWidget';
-import { WhatsAppDemoPhone } from '../components/bh/WhatsAppDemoPhone';
-import { Estate3DExplorer } from '../components/three/Estate3DExplorer';
-import { APPROVAL_BADGE, COMPANY_INFO, HERO_VIDEO_URL } from '../config/siteConfig';
+import { PaymentCalculator } from '../components/bh/PaymentCalculator';
+import { Reveal } from '../components/bh/Reveal';
+import { COMPANY_INFO, HERO_VIDEO_URL, OFFICE_MAP_URL } from '../config/siteConfig';
 import { useProjects } from '../context/ProjectsContext';
-import { BH_FAQS } from '../data/projects';
+import { BH_FAQS, createArchitecturalLinePlate } from '../data/projects';
 import { Unit } from '../types/bh';
-import {
-  buildWhatsAppLink,
-  formatNaira,
-  toVideoEmbedUrl,
-  trackEvent,
-} from '../utils/whatsapp';
+import { buildWhatsAppLink, formatNaira, toVideoEmbedUrl, trackEvent } from '../utils/whatsapp';
+
+const Estate3DExplorer = lazy(() =>
+  import('../components/three/Estate3DExplorer').then((m) => ({ default: m.Estate3DExplorer }))
+);
+const LazyEstateTourSection = lazy(() => import('../components/bh/LazyEstateTourSection'));
 
 export const HomePage: React.FC = () => {
   const { projects } = useProjects();
-  const [openFaqId, setOpenFaqId] = useState<string>(BH_FAQS[0]?.id || '');
-  const [bookingInterest, setBookingInterest] = useState<string | undefined>(undefined);
-
   const hutuProject = projects.find((p) => p.slug === 'hutu-crest-estate') || projects[0];
+
+  const [selectedPlotTypeId, setSelectedPlotTypeId] = useState<string>(
+    hutuProject.types[0]?.id || 'terrace'
+  );
+  const [bookingInterest, setBookingInterest] = useState<string | undefined>(undefined);
+  const [openFaqId, setOpenFaqId] = useState<string>(BH_FAQS[0]?.id || '');
+
+  const [tourActive, setTourActive] = useState<boolean>(true);
+  const [tourTab, setTourTab] = useState<EstateTourTab>('tour');
+  const [tourTypeFilter, setTourTypeFilter] = useState<string | undefined>(undefined);
+  const [showPhotoFallback, setShowPhotoFallback] = useState<boolean>(false);
+
+  const availablePlotsCount = hutuProject.units.filter((u) => u.status === 'available').length;
+  const totalPlotsCount = hutuProject.units.length;
+  const minPrice =
+    hutuProject.types.length > 0
+      ? Math.min(...hutuProject.types.map((t) => t.price))
+      : 6500000;
+
+  const heroBackdropPlate =
+    hutuProject.gallery[0] ||
+    createArchitecturalLinePlate('Hutu Crest Estate', 'Abuja Land & Homes', 'hero');
   const heroVideo = toVideoEmbedUrl(HERO_VIDEO_URL, { autoplayHero: true });
 
   useEffect(() => {
-    document.title = 'BH Properties Ltd | More Than Properties. We Build Possibilities.';
+    document.title = 'Land for Sale in Abuja | Hutu Crest Estate | BH Properties Ltd';
   }, []);
 
-  const handleBookFromExplorer = (unit: Unit) => {
+  const handleCalculateType = (typeId: string) => {
+    setSelectedPlotTypeId(typeId);
+    document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleViewTypeIn3D = (typeId: string) => {
+    setTourTypeFilter(typeId);
+    setTourTab('map');
+    setShowPhotoFallback(false);
+    setTourActive(true);
+    document.getElementById('estate-tour')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleBookFromTour = (unit: Unit) => {
     const unitType = hutuProject.types.find((t) => t.id === unit.typeId);
     setBookingInterest(
       `${hutuProject.name} — ${unit.id} (${unitType?.name || ''} · ${formatNaira(unit.price)})`
@@ -50,63 +79,51 @@ export const HomePage: React.FC = () => {
     document.getElementById('book-visit')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const featureTiles = [
+  const openFaqAndScroll = (faqId: string) => {
+    setOpenFaqId(faqId);
+    document.getElementById(faqId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const howItWorksSteps = [
     {
-      icon: Compass,
-      title: 'Live 3D estate plots',
-      desc: 'Inspect plot layout, dimensions, and availability status before travelling to site.',
+      num: '1',
+      title: 'Choose your plot size',
+      desc: 'Compare 250 sqm, 300 sqm, and 600 sqm plots at Hutu Crest Estate with published pricing.',
     },
     {
-      icon: Calculator,
-      title: 'Non-interest calculator',
-      desc: 'Model a 50% deposit and spread your remaining balance across 3, 6, or 12 months.',
+      num: '2',
+      title: 'Plan 50% deposit + 0% balance',
+      desc: 'Use our payment calculator to model your 3, 6, or 12-month non-interest schedule.',
     },
     {
-      icon: Building2,
-      title: 'Floor plans & 360° view',
-      desc: 'Preview room layouts and drag inside sample living, bedroom, and kitchen scenes.',
+      num: '3',
+      title: 'Take a guided site visit',
+      desc: 'Inspect the estate Monday to Saturday with our team from our Mabushi, Abuja office.',
     },
     {
-      icon: Film,
-      title: 'Guided 3D estate tour',
-      desc: 'Step through gatehouse, paved boulevard, and plot zones with chapter controls.',
-    },
-    {
-      icon: MessageCircle,
-      title: 'Direct WhatsApp desk',
-      desc: 'Send your exact chosen plot or calculated payment plan straight to our Abuja team.',
+      num: '4',
+      title: 'Receive written documentation',
+      desc: 'Collect official BH Properties Ltd payment receipts and your written payment schedule.',
     },
   ];
 
-  const steps = [
-    {
-      num: '01',
-      title: 'Explore plots in 3D',
-      body: 'Open Hutu Crest Estate to compare 250 sqm, 300 sqm, and 600 sqm plots with clear prices.',
-    },
-    {
-      num: '02',
-      title: 'Calculate your balance',
-      body: 'Start with a 50% initial deposit and plan a non-interest balance schedule that fits you.',
-    },
-    {
-      num: '03',
-      title: 'Book a guided site visit',
-      body: 'Pick your preferred Monday–Saturday slot online or message us on WhatsApp to confirm.',
-    },
-    {
-      num: '04',
-      title: 'Complete documentation',
-      body: 'Review official receipts and allocation paperwork directly with BH Properties Ltd in Mabushi.',
-    },
+  const documentChecklist = [
+    'Official payment receipt issued by BH Properties Ltd (RC 9636163) for every tranche',
+    'Written 50% deposit and 0% interest balance schedule signed with our Mabushi office',
+    'Physical site inspection and plot beacon verification before completing paperwork',
+    '[REPLACE: exact documents you issue, for example allocation letter, survey plan, deed of assignment]',
   ];
 
   return (
     <Layout>
-      {/* 1. Hero Section with Full-Bleed Background Video + Restored 3D Explorer */}
-      <section className="relative overflow-hidden bg-[#0B0F19] pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-slate-800">
-        {/* Background Video Layer */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      {/* 2. HERO (Video Background + Trust-first Copy + Interactive 3D Estate) */}
+      <section className="relative overflow-hidden bg-[#0E1A33] text-[#F7F3EC]">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <img
+            src={heroBackdropPlate}
+            alt=""
+            className="w-full h-full object-cover opacity-35"
+          />
           {heroVideo?.type === 'iframe' ? (
             <iframe
               src={heroVideo.src}
@@ -122,226 +139,245 @@ export const HomePage: React.FC = () => {
               muted
               loop
               playsInline
-              className="w-full h-full object-cover opacity-65"
+              className="absolute inset-0 w-full h-full object-cover opacity-65"
             />
           ) : null}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F19]/90 via-[#0B0F19]/75 to-[#0B0F19]/55" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E1A33]/92 via-[#0E1A33]/80 to-[#0E1A33]/55" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-5 space-y-5">
-            <p className="text-xs font-mono font-medium uppercase tracking-wider text-slate-300">
-              Abuja Real Estate · {COMPANY_INFO.registration}
-              {APPROVAL_BADGE.enabled ? ` · ${APPROVAL_BADGE.label}` : ''}
+        <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-6 min-w-0">
+            <p className="text-sm font-semibold tracking-wide text-[#B8893B]">
+              Hutu Crest Estate · Abuja
             </p>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-white leading-[1.12]">
-              {COMPANY_INFO.tagline}
+            <h1 className="mt-3 font-display text-[36px] sm:text-[44px] lg:text-[50px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#F7F3EC]">
+              Own land in Abuja. Pay 50% now, the rest with 0% interest.
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
-              Explore selected Abuja plots and residences at{' '}
-              <span className="font-semibold text-white">Hutu Crest Estate</span> — starting from{' '}
-              <span className="font-mono font-bold text-white tabular-nums">₦6,500,000</span> with
-              a 50% initial deposit and a non-interest payment plan on the balance.
+            <p className="mt-4 text-base sm:text-lg text-[#E6DFD2] leading-relaxed">
+              Registered Abuja company. Clear payment plans, guided site visits, and written
+              schedules.
             </p>
 
-            {/* Real pricing snapshot strip */}
-            <div className="grid grid-cols-3 divide-x divide-white/15 rounded-xl border border-white/15 bg-slate-950/75">
-              {hutuProject.types.map((t) => (
-                <div key={t.id} className="p-3 min-w-0">
-                  <p className="text-[11px] font-medium text-slate-300 truncate">{t.name}</p>
-                  <p className="text-xs font-mono text-slate-300 mt-0.5">{t.sizeSqm} sqm</p>
-                  <p className="font-mono font-bold text-xs sm:text-sm text-white tabular-nums mt-0.5 truncate">
-                    {formatNaira(t.price)}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                to="/developments/hutu-crest-estate"
-                className="min-h-[48px] px-5 rounded-lg bg-white hover:bg-slate-100 text-[#16183D] font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition"
-              >
-                <span>Explore Hutu Crest Estate</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+            <div className="mt-7 flex flex-wrap gap-3.5">
               <a
                 href="#book-visit"
-                className="min-h-[48px] px-5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base inline-flex items-center justify-center transition"
+                className="min-h-[48px] px-6 py-3 rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-base inline-flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1A33]"
               >
-                Book Guided Visit
+                <span>Book a guided site visit</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+
+              <a
+                href={buildWhatsAppLink(
+                  'Hello BH Properties Ltd, I would like details on available plots at Hutu Crest Estate, Abuja.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('WhatsAppClick', { source: 'hero_cta' })}
+                className="min-h-[48px] px-6 py-3 rounded-[14px] border border-[#F7F3EC]/70 bg-[#0E1A33]/40 text-[#F7F3EC] hover:bg-[#F7F3EC]/10 font-semibold text-base inline-flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8893B]"
+              >
+                <MessageCircle className="w-4 h-4 text-[#B8893B]" aria-hidden="true" />
+                <span>Chat on WhatsApp</span>
               </a>
             </div>
-          </div>
 
-          <div className="lg:col-span-7">
-            <Estate3DExplorer
-              project={hutuProject}
-              compactHero
-              onBookUnit={handleBookFromExplorer}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Five-Tile Capability Strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {featureTiles.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <div
-                key={tile.title}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4"
-              >
-                <Icon className="w-5 h-5 text-slate-700 dark:text-slate-300 mb-2.5" />
-                <h2 className="font-display font-bold text-sm text-[#16183D] dark:text-white">
-                  {tile.title}
-                </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                  {tile.desc}
-                </p>
+            {/* 3-item Facts Strip */}
+            <dl className="mt-8 pt-6 border-t border-[#F7F3EC]/15 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm sm:text-base">
+              <div className="flex items-center gap-2">
+                <dt className="sr-only">Starting price</dt>
+                <dd className="font-semibold text-[#F7F3EC] tabular-nums">
+                  From {formatNaira(minPrice)}
+                </dd>
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. How Buying Works */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="max-w-2xl mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Clear purchase process
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1 text-[#16183D] dark:text-white">
-            From online plot review to your Abuja site inspection
-          </h2>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {steps.map((st) => (
-            <div
-              key={st.num}
-              className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-2.5"
-            >
-              <span className="font-mono text-xs font-semibold text-slate-400">
-                STEP {st.num}
-              </span>
-              <h3 className="font-display font-bold text-lg text-[#16183D] dark:text-white">
-                {st.title}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {st.body}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Developments Grid */}
-      <section
-        id="developments"
-        className="bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800 py-16"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Abuja developments
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1 text-[#16183D] dark:text-white">
-                Explore current estates &amp; interactive samples
-              </h2>
-            </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md">
-              Sample estates are marked clearly below until real engineering files and photos are
-              uploaded.
-            </p>
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#1F8A5B]" aria-hidden="true" />
+                <dt className="sr-only">Availability</dt>
+                <dd className="font-semibold text-[#F7F3EC] tabular-nums">
+                  {availablePlotsCount} of {totalPlotsCount} plots available
+                </dd>
+              </div>
+              <div>
+                <dt className="sr-only">Office location</dt>
+                <dd className="text-[#E6DFD2]">Mabushi office, Abuja</dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((proj) => {
-              const availableCount = proj.units.filter((u) => u.status === 'available').length;
-              const minPrice =
-                proj.types.length > 0 ? Math.min(...proj.types.map((t) => t.price)) : 0;
+          <div className="lg:col-span-6 min-w-0">
+            <Suspense
+              fallback={
+                <div className="min-h-[340px] rounded-[14px] border border-[#E6DFD2]/30 bg-[#0E1A33]/80 flex items-center justify-center text-sm text-[#E6DFD2]">
+                  Loading 3D Hutu Crest Estate…
+                </div>
+              }
+            >
+              <Estate3DExplorer
+                project={hutuProject}
+                compactHero
+                onBookUnit={handleBookFromTour}
+              />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. TRUST BAR */}
+      <section
+        aria-label="Company verification and payment assurances"
+        className="bg-white dark:bg-[#111D36] border-b border-[#E6DFD2] dark:border-[#223254]"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            <Link
+              to="/about"
+              className="group flex items-start gap-3 text-sm font-medium text-[#0E1A33] dark:text-[#F7F3EC] hover:text-[#9E7430] dark:hover:text-[#B8893B] transition"
+            >
+              <ShieldCheck
+                className="w-5 h-5 text-[#B8893B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>Registered company, {COMPANY_INFO.registration}</span>
+            </Link>
+
+            <a
+              href={OFFICE_MAP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-start gap-3 text-sm font-medium text-[#0E1A33] dark:text-[#F7F3EC] hover:text-[#9E7430] dark:hover:text-[#B8893B] transition"
+            >
+              <MapPin className="w-5 h-5 text-[#B8893B] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>Office: Mabushi, Abuja (map)</span>
+            </a>
+
+            <a
+              href="#calculator"
+              className="group flex items-start gap-3 text-sm font-medium text-[#0E1A33] dark:text-[#F7F3EC] hover:text-[#9E7430] dark:hover:text-[#B8893B] transition"
+            >
+              <FileSpreadsheet
+                className="w-5 h-5 text-[#B8893B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>Written payment schedules</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => openFaqAndScroll('faq-receipts')}
+              className="group flex items-start gap-3 text-left text-sm font-medium text-[#0E1A33] dark:text-[#F7F3EC] hover:text-[#9E7430] dark:hover:text-[#B8893B] transition cursor-pointer"
+            >
+              <ReceiptText
+                className="w-5 h-5 text-[#B8893B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>Receipts and documents issued after payment</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. HUTU CREST PLOT TYPES */}
+      <section
+        id="plot-types"
+        className="bg-[#F7F3EC] dark:bg-[#0B1427] py-16 lg:py-24 overflow-x-hidden"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+              <div>
+                <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+                  {hutuProject.location}
+                </p>
+                <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0E1A33] dark:text-[#F7F3EC]">
+                  Choose your plot at Hutu Crest Estate
+                </h2>
+              </div>
+              <Link
+                to={`/developments/${hutuProject.slug}`}
+                className="text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] hover:text-[#9E7430] dark:hover:text-[#B8893B] inline-flex items-center gap-1.5"
+              >
+                <span>Full estate details</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
+
+          {/* Horizontal scroll-snap carousel on mobile, 3-col grid on desktop */}
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-5 px-5 pb-3 md:grid md:grid-cols-3 md:gap-6 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
+            {hutuProject.types.map((t) => {
+              const typeUnits = hutuProject.units.filter((u) => u.typeId === t.id);
+              const totalTypeUnits = typeUnits.length;
+              const availTypeUnits = typeUnits.filter((u) => u.status === 'available').length;
+              const availPercent =
+                totalTypeUnits > 0 ? Math.round((availTypeUnits / totalTypeUnits) * 100) : 0;
 
               return (
                 <article
-                  key={proj.slug}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex flex-col"
+                  key={t.id}
+                  className="w-[82vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center rounded-[14px] bg-white dark:bg-[#111D36] border border-[#E6DFD2] dark:border-[#223254] shadow-[0_8px_30px_rgba(14,26,51,0.08)] overflow-hidden flex flex-col"
                 >
-                  <div className="relative aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden border-b border-slate-200 dark:border-slate-800">
+                  <div className="relative aspect-[16/10] bg-[#F7F3EC] dark:bg-[#0B1427] border-b border-[#E6DFD2] dark:border-[#223254]">
                     <img
-                      src={proj.gallery[0]}
-                      alt={proj.name}
+                      src={t.imageUrl || hutuProject.gallery[1] || heroBackdropPlate}
+                      alt={`${t.sizeSqm} sqm ${t.name}`}
                       className="w-full h-full object-cover"
                     />
+                    <span className="absolute bottom-2 right-2 rounded-full bg-[#0E1A33]/85 px-2.5 py-0.5 text-[11px] font-medium text-[#F7F3EC]">
+                      [REPLACE: photo per plot type]
+                    </span>
                   </div>
 
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <p className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 shrink-0" />
-                        <span>{proj.location}</span>
-                        {proj.badges.length > 0 && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{proj.badges[0]}</span>
-                          </>
-                        )}
-                      </p>
-                      <h3 className="font-display text-xl font-bold text-[#16183D] dark:text-white">
-                        {proj.name}
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-[#9E7430] dark:text-[#B8893B] tabular-nums">
+                          {t.sizeSqm} sqm
+                        </span>
+                        <span className="text-xs font-semibold text-[#166E47] dark:text-emerald-300 tabular-nums">
+                          {availTypeUnits} of {totalTypeUnits} available
+                        </span>
+                      </div>
+
+                      <h3 className="mt-1.5 font-display text-xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+                        {t.name}
                       </h3>
-                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {proj.tagline}
+
+                      <p className="mt-2 text-2xl font-bold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
+                        {formatNaira(t.price)}
                       </p>
 
-                      {proj.landmarks.length > 0 && (
-                        <div className="pt-1 text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-semibold text-slate-700 dark:text-slate-200">
-                            Nearby:
-                          </span>{' '}
-                          {proj.landmarks.join(' · ')}
+                      <p className="mt-2 text-sm text-[#4A5568] dark:text-slate-300 leading-relaxed">
+                        {t.description}
+                      </p>
+
+                      {/* Emerald availability progress bar */}
+                      <div className="mt-4">
+                        <div className="h-2 w-full rounded-full bg-[#E6DFD2] dark:bg-[#223254] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#1F8A5B] transition-all"
+                            style={{ width: `${availPercent}%` }}
+                          />
                         </div>
-                      )}
+                      </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                      {!proj.comingSoon ? (
-                        <div className="flex items-center justify-between text-sm">
-                          <div>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">From</p>
-                            <p className="font-mono font-bold text-[#16183D] dark:text-white tabular-nums">
-                              {formatNaira(minPrice)}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              {proj.isSample ? 'Sample units' : 'Available plots'}
-                            </p>
-                            <p className="font-mono font-bold text-[#2E6F5E] dark:text-emerald-400 tabular-nums">
-                              {availableCount} / {proj.units.length}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                          Early registration open — pricing &amp; survey details coming soon.
-                        </p>
-                      )}
-
-                      <Link
-                        to={`/developments/${proj.slug}`}
-                        className="w-full min-h-[46px] rounded-lg bg-[#16183D] hover:bg-[#2E3192] dark:bg-white dark:text-[#16183D] dark:hover:bg-slate-200 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition"
+                    <div className="grid grid-cols-2 gap-2.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => handleViewTypeIn3D(t.id)}
+                        className="min-h-[44px] px-3 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC] dark:bg-[#0B1427] hover:border-[#B8893B] text-xs sm:text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] transition cursor-pointer"
                       >
-                        <span>
-                          {proj.comingSoon ? 'Register Early Interest' : 'View Interactive Project'}
-                        </span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
+                        View in 3D
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCalculateType(t.id)}
+                        className="min-h-[44px] px-3 rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-xs sm:text-sm font-bold text-[#0E1A33] transition cursor-pointer"
+                      >
+                        Calculate payment
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -351,164 +387,362 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Why Buyers Choose BH Properties Ltd */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="max-w-2xl mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Built around clarity
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1 text-[#16183D] dark:text-white">
-            Why buyers work with BH Properties Ltd
-          </h2>
-        </div>
+      {/* 5. PAYMENT CALCULATOR */}
+      <section
+        id="calculator"
+        className="bg-white dark:bg-[#111D36] border-y border-[#E6DFD2] dark:border-[#223254] py-16 lg:py-24"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal>
+            <div className="max-w-2xl mb-10">
+              <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+                50% Initial Deposit · 0% Interest
+              </p>
+              <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0E1A33] dark:text-[#F7F3EC]">
+                See your payment plan before you talk to anyone.
+              </h2>
+            </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            {
-              icon: Landmark,
-              title: '50% Deposit, 0% Interest',
-              desc: 'Pay a 50% initial deposit to secure your plot and complete the balance on a non-interest schedule.',
-            },
-            {
-              icon: ShieldCheck,
-              title: 'Registered Abuja Company',
-              desc: `Operate directly with ${COMPANY_INFO.name} (${COMPANY_INFO.registration}) at our Mabushi office.`,
-            },
-            {
-              icon: FileCheck2,
-              title: 'Written Documentation',
-              desc: 'Every payment, schedule, and allocation step is receipted and confirmed in writing.',
-            },
-            {
-              icon: Users,
-              title: 'Refer and Earn 5%',
-              desc: 'Share verified Abuja estate details with family or colleagues and earn 5% on qualifying purchases.',
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
+            <PaymentCalculator
+              project={hutuProject}
+              controlledTypeId={selectedPlotTypeId}
+              onTypeChange={setSelectedPlotTypeId}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 6. HOW IT WORKS (Connected timeline, NO boxed cards) */}
+      <section id="how-it-works" className="bg-[#F7F3EC] dark:bg-[#0B1427] py-16 lg:py-24">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal>
+            <div className="max-w-2xl mb-12">
+              <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+                Step-by-step purchase process
+              </p>
+              <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0E1A33] dark:text-[#F7F3EC]">
+                From online planning to site verification in Abuja
+              </h2>
+            </div>
+
+            <div className="relative">
+              {/* Horizontal connector on desktop */}
               <div
-                key={card.title}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3"
+                aria-hidden="true"
+                className="hidden lg:block absolute top-5 left-5 right-5 h-[2px] bg-[#B8893B]/45"
+              />
+              {/* Vertical connector on mobile */}
+              <div
+                aria-hidden="true"
+                className="lg:hidden absolute top-5 bottom-12 left-5 w-[2px] bg-[#B8893B]/45"
+              />
+
+              <ol className="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-6 relative">
+                {howItWorksSteps.map((step) => (
+                  <li key={step.num} className="relative pl-14 lg:pl-0 lg:pt-14">
+                    <span className="absolute left-0 top-0 lg:left-0 w-10 h-10 rounded-full bg-[#0E1A33] dark:bg-[#B8893B] text-[#F7F3EC] dark:text-[#0E1A33] border-2 border-[#B8893B] font-bold text-sm flex items-center justify-center tabular-nums">
+                      {step.num}
+                    </span>
+                    <h3 className="font-display text-xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-base text-[#4A5568] dark:text-slate-300 leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 7. 3D ESTATE TOUR (The ONE Deep Navy section; Three.js loads ONLY on tap) */}
+      <section
+        id="estate-tour"
+        className="bg-[#0E1A33] text-[#F7F3EC] py-16 lg:py-24"
+        data-hide-floating-wa={tourActive ? 'true' : undefined}
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#B8893B]">Virtual Inspection</p>
+              <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#F7F3EC]">
+                Explore Hutu Crest Estate in 3D
+              </h2>
+              <p className="mt-2 text-base text-[#E6DFD2]">
+                Step through the gatehouse, paved central boulevard, plot zones, and conceptual floor
+                plans from your phone.
+              </p>
+            </div>
+
+            {tourActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTourActive(false);
+                  setShowPhotoFallback(true);
+                }}
+                className="text-sm font-semibold text-[#E6DFD2] underline underline-offset-4 hover:text-[#B8893B] cursor-pointer"
               >
-                <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[#16183D] dark:text-white">
-                  <Icon className="w-5 h-5" />
+                Skip 3D, view photos instead
+              </button>
+            )}
+          </div>
+
+          {!tourActive ? (
+            showPhotoFallback ? (
+              <div className="space-y-4">
+                <div className="grid md:grid-cols-3 gap-4">
+                  {hutuProject.gallery.map((imgSrc, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-[14px] overflow-hidden border border-[#223254] bg-[#111D36]"
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${hutuProject.name} view ${idx + 1}`}
+                        className="w-full aspect-[16/10] object-cover"
+                      />
+                    </div>
+                  ))}
                 </div>
-                <h3 className="font-display font-bold text-lg text-[#16183D] dark:text-white">
-                  {card.title}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {card.desc}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <p className="text-sm text-[#E6DFD2]">
+                    [REPLACE: estate site photos for photo-only preview]
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPhotoFallback(false);
+                      setTourActive(true);
+                    }}
+                    className="min-h-[44px] px-5 rounded-full bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    <span>Load interactive 3D tour instead</span>
+                  </button>
+                </div>
               </div>
-            );
-          })}
+            ) : (
+              <div className="relative overflow-hidden rounded-[14px] border border-[#223254] bg-[#111D36] min-h-[340px] sm:min-h-[420px] flex items-center justify-center">
+                <img
+                  src={heroBackdropPlate}
+                  alt="Hutu Crest Estate 3D architectural preview poster"
+                  className="absolute inset-0 w-full h-full object-cover opacity-35"
+                />
+                <div className="relative z-10 p-6 sm:p-10 text-center max-w-lg space-y-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTourTab('tour');
+                      setTourActive(true);
+                    }}
+                    className="min-h-[54px] px-7 py-3.5 rounded-full bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-base inline-flex items-center justify-center gap-2.5 shadow-lg transition cursor-pointer"
+                  >
+                    <Play className="w-5 h-5 fill-current" aria-hidden="true" />
+                    <span>Load 3D Estate Tour &amp; Map</span>
+                  </button>
+
+                  <p className="text-sm text-[#E6DFD2]">3D loads on tap to save your data.</p>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPhotoFallback(true)}
+                      className="text-sm font-medium text-[#E6DFD2] underline underline-offset-4 hover:text-[#B8893B] cursor-pointer"
+                    >
+                      Skip 3D, view photos instead
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )
+          ) : (
+            <Suspense
+              fallback={
+                <div className="rounded-[14px] border border-[#223254] bg-[#111D36] p-12 text-center text-[#E6DFD2]">
+                  Loading Hutu Crest Estate 3D tour…
+                </div>
+              }
+            >
+              <LazyEstateTourSection
+                project={hutuProject}
+                activeTab={tourTab}
+                onTabChange={setTourTab}
+                preferredTypeId={tourTypeFilter}
+                onBookUnit={handleBookFromTour}
+              />
+            </Suspense>
+          )}
         </div>
       </section>
 
-      {/* 6. WhatsApp Desk Demo */}
-      <section className="bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Direct Buyer Support
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#16183D] dark:text-white">
-              One tap sends your exact plot, size, and payment calculation on WhatsApp
-            </h2>
-            <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              No repeating prices or plot numbers. Every calculator, 3D explorer button, and visit
-              form formats your exact selection cleanly for our Abuja sales desk.
-            </p>
-            <div className="pt-2">
-              <a
-                href={buildWhatsAppLink(
-                  'Hello BH Properties Ltd, I would like to ask about available plots at Hutu Crest Estate.'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent('WhatsAppClick', { source: 'home_demo_section' })}
-                className="min-h-[48px] px-5 rounded-lg bg-[#16183D] hover:bg-[#2E3192] dark:bg-white dark:text-[#16183D] text-white font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition"
-              >
-                <MessageCircle className="w-5 h-5" />
-                <span>Start a WhatsApp Conversation</span>
-              </a>
+      {/* 8. DOCUMENTS AND TRANSPARENCY (Plain checklist, NO boxed cards) */}
+      <section
+        id="documents"
+        className="bg-white dark:bg-[#111D36] border-b border-[#E6DFD2] dark:border-[#223254] py-16 lg:py-24"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal>
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5">
+                <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+                  Documentation &amp; Clarity
+                </p>
+                <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0E1A33] dark:text-[#F7F3EC]">
+                  Written records at every stage of payment
+                </h2>
+                <p className="mt-3 text-base text-[#4A5568] dark:text-slate-300 leading-relaxed">
+                  You can verify company registration ({COMPANY_INFO.registration}) and review our
+                  published documentation directly at our Mabushi office before making any deposit.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openFaqAndScroll('faq-receipts')}
+                  className="mt-5 text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] underline underline-offset-4 hover:text-[#9E7430] dark:hover:text-[#B8893B] cursor-pointer"
+                >
+                  Read receipts &amp; documents FAQ
+                </button>
+              </div>
+
+              <ul className="lg:col-span-7 divide-y divide-[#E6DFD2] dark:divide-[#223254]">
+                {documentChecklist.map((item) => (
+                  <li key={item} className="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F8A5B]/12 text-[#1F8A5B]">
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-base text-[#0E1A33] dark:text-[#F7F3EC] leading-relaxed">
+                      {item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 9. REFER AND EARN (Compact editorial banner, NOT a card stack) */}
+      <section id="refer" className="bg-[#F7F3EC] dark:bg-[#0B1427] py-14 lg:py-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 py-4 border-y border-[#E6DFD2] dark:border-[#223254]">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+                Referral Partner Programme
+              </p>
+              <h2 className="mt-1 font-display text-[26px] sm:text-[32px] font-semibold leading-tight text-[#0E1A33] dark:text-[#F7F3EC]">
+                Refer a buyer and earn 5%.
+              </h2>
+              <p className="mt-2 text-base text-[#4A5568] dark:text-slate-300">
+                Create your personalised referral code and earn a 5% commission when a referred
+                buyer completes a qualifying purchase at Hutu Crest Estate.{' '}
+                <button
+                  type="button"
+                  onClick={() => openFaqAndScroll('faq-referral')}
+                  className="font-semibold text-[#0E1A33] dark:text-[#F7F3EC] underline underline-offset-4 hover:text-[#9E7430] cursor-pointer"
+                >
+                  Terms apply
+                </button>
+                .
+              </p>
+            </div>
+
+            <Link
+              to="/refer"
+              className="min-h-[48px] px-6 py-3 rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-base inline-flex items-center justify-center gap-2 shrink-0 transition"
+            >
+              <span>Open referral partner page</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. BOOKING FORM (The ONE large elevated card for lead capture) */}
+      <section
+        id="book-visit"
+        className="bg-white dark:bg-[#111D36] border-y border-[#E6DFD2] dark:border-[#223254] py-16 lg:py-24"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-5">
+              <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+                Guided Site Visits
+              </p>
+              <h2 className="font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0E1A33] dark:text-[#F7F3EC]">
+                Book your guided site visit.
+              </h2>
+              <p className="text-base text-[#4A5568] dark:text-slate-300 leading-relaxed">
+                Site inspections and Mabushi office consultations run Monday to Saturday. Choose a
+                date and time slot in WAT, then confirm straight on WhatsApp.
+              </p>
+
+              <div className="pt-4 border-t border-[#E6DFD2] dark:border-[#223254] space-y-2 text-sm">
+                <p className="font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+                  Mabushi Office, Abuja
+                </p>
+                <p className="text-[#4A5568] dark:text-slate-300">{COMPANY_INFO.office}</p>
+                <p className="font-medium text-[#9E7430] dark:text-[#B8893B]">
+                  {COMPANY_INFO.officeHours}
+                </p>
+                <a
+                  href={OFFICE_MAP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#0E1A33] dark:text-[#F7F3EC] underline underline-offset-4 hover:text-[#9E7430]"
+                >
+                  <MapPin className="w-4 h-4 text-[#B8893B]" aria-hidden="true" />
+                  <span>Open Mabushi office in Google Maps</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <BookingForm defaultInterest={bookingInterest} />
             </div>
           </div>
-
-          <div className="lg:col-span-6">
-            <WhatsAppDemoPhone />
-          </div>
         </div>
       </section>
 
-      {/* 7. Referral Programme */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <ReferralWidget compact />
-      </section>
-
-      {/* 8. Book a Guided Site Visit */}
-      <section id="book-visit" className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Guided inspections
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#16183D] dark:text-white">
-              Book a guided site visit or Mabushi office meeting
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              Inspections run Monday through Saturday. Visit our office at Los Angeles Mall,
-              Mabushi, or meet our field coordinator directly at Hutu Crest Estate.
-            </p>
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-sm">
-              <p className="font-semibold text-[#16183D] dark:text-white">Abuja Head Office</p>
-              <p className="text-slate-600 dark:text-slate-300">{COMPANY_INFO.office}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{COMPANY_INFO.officeHours}</p>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <BookingForm defaultInterest={bookingInterest} />
-          </div>
-        </div>
-      </section>
-
-      {/* 9. Frequently Asked Questions */}
-      <section className="bg-white dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      {/* 11. FAQ (Simple accessible divider list, NO boxed cards) */}
+      <section id="faq" className="bg-[#F7F3EC] dark:bg-[#0B1427] py-16 lg:py-24">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+          <div className="mb-10">
+            <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
               Questions answered clearly
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1 text-[#16183D] dark:text-white">
-              Frequently Asked Questions
+            <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0E1A33] dark:text-[#F7F3EC]">
+              Frequently asked questions
             </h2>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-[#E6DFD2] dark:divide-[#223254] border-y border-[#E6DFD2] dark:border-[#223254]">
             {BH_FAQS.map((item) => {
               const isOpen = openFaqId === item.id;
+              const panelId = `${item.id}-panel`;
               return (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden"
-                >
+                <div key={item.id} id={item.id}>
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenFaqId(isOpen ? '' : item.id)}
-                    className="w-full min-h-[54px] px-5 py-3.5 text-left flex items-center justify-between gap-4 font-display font-semibold text-base text-[#16183D] dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer"
+                    className="w-full min-h-[56px] py-4 text-left flex items-center justify-between gap-4 font-display font-semibold text-lg text-[#0E1A33] dark:text-[#F7F3EC] hover:text-[#9E7430] dark:hover:text-[#B8893B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8893B]"
                   >
                     <span>{item.question}</span>
                     <ChevronDown
-                      className={`w-5 h-5 shrink-0 text-slate-500 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
+                      className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#B8893B]' : 'text-[#4A5568] dark:text-slate-300'
                       }`}
+                      aria-hidden="true"
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+                    <div
+                      id={panelId}
+                      className="pb-5 text-base text-[#4A5568] dark:text-slate-300 leading-relaxed"
+                    >
                       {item.answer}
                     </div>
                   )}

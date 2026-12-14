@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { INITIAL_PROJECTS } from '../data/projects';
 import { Project, Status } from '../types/bh';
 
-const PROJECTS_STORAGE_KEY = 'bh_properties_projects_v1';
+const PROJECTS_STORAGE_KEY = 'bh_properties_projects_v2';
 
 interface ProjectsContextValue {
   projects: Project[];

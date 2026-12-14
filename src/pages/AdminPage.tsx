@@ -16,7 +16,7 @@ export const AdminPage: React.FC = () => {
   const [importFeedback, setImportFeedback] = useState('');
 
   useEffect(() => {
-    document.title = `Admin Console | ${COMPANY_INFO.name}`;
+    document.title = `Inventory Manager | ${COMPANY_INFO.name}`;
   }, []);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export const AdminPage: React.FC = () => {
       setUnlocked(true);
       setAuthError('');
     } else {
-      setAuthError('Incorrect demo passcode.');
+      setAuthError('Incorrect passcode.');
     }
   };
 
@@ -88,29 +88,28 @@ export const AdminPage: React.FC = () => {
   if (!unlocked) {
     return (
       <Layout>
-        <div className="max-w-md mx-auto px-4 py-16">
+        <div className="max-w-md mx-auto px-5 py-16">
           <form
             onSubmit={handleUnlock}
-            className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4"
+            className="rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] p-6 sm:p-8 space-y-5 shadow-[0_8px_30px_rgba(14,26,51,0.08)]"
           >
-            <div className="w-11 h-11 rounded-xl bg-[#E6F0F8] dark:bg-slate-800 flex items-center justify-center text-[#2E3192] dark:text-sky-400">
-              <Lock className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-[14px] bg-[#F7F3EC] dark:bg-[#0B1427] flex items-center justify-center text-[#9E7430] dark:text-[#B8893B]">
+              <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold text-[#16183D] dark:text-white">
-                BH Admin Demo Console
+              <h1 className="font-display text-2xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+                BH Inventory &amp; Leads Console
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-                Client-side demo gate for editing unit statuses, prices, and viewing browser-saved
-                inquiries. Passcode configured in <code className="font-mono">siteConfig.ts</code>{' '}
-                (default: <code className="font-mono">BH2026</code>).
+              <p className="text-sm text-[#4A5568] dark:text-slate-300 mt-1.5 leading-relaxed">
+                Local inventory editor for updating plot availability, prices, and reviewing
+                inquiries saved on this browser. Default passcode in siteConfig.ts: BH2026.
               </p>
             </div>
 
             <div>
               <label
                 htmlFor="admin-passcode"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1"
+                className="block text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] mb-1.5"
               >
                 Passcode
               </label>
@@ -120,17 +119,21 @@ export const AdminPage: React.FC = () => {
                 value={passInput}
                 onChange={(e) => setPassInput(e.target.value)}
                 placeholder="Enter passcode..."
-                className="w-full min-h-[44px] px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full min-h-[48px] px-4 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC]/60 dark:bg-[#0B1427] text-base text-[#0E1A33] dark:text-[#F7F3EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E1A33]"
               />
             </div>
 
-            {authError && <p className="text-sm text-red-600">{authError}</p>}
+            {authError && (
+              <p className="text-sm font-medium text-red-700 dark:text-red-400" role="alert">
+                {authError}
+              </p>
+            )}
 
             <button
               type="submit"
-              className="w-full min-h-[46px] rounded-xl bg-[#2E3192] hover:bg-[#232675] text-white font-semibold text-sm cursor-pointer"
+              className="w-full min-h-[48px] rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-base cursor-pointer transition"
             >
-              Unlock Demo Console
+              Unlock Console
             </button>
           </form>
         </div>
@@ -140,17 +143,17 @@ export const AdminPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-12 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6DFD2] dark:border-[#223254] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#0369A8] dark:text-sky-400">
+            <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
               Local Inventory &amp; Lead Manager
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#16183D] dark:text-white">
+            <h1 className="font-display text-[28px] sm:text-[34px] font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
               BH Properties Ltd Console
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Changes save to your browser localStorage. Export JSON to update source code files.
+            <p className="text-sm text-[#4A5568] dark:text-slate-300 mt-1">
+              Changes save to local browser storage. Export JSON to update source files.
             </p>
           </div>
 
@@ -158,31 +161,38 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={handleExportProjectsJson}
-              className="min-h-[42px] px-3.5 rounded-lg bg-[#2E3192] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4" aria-hidden="true" />
               <span>Export JSON</span>
             </button>
 
-            <label className="min-h-[42px] px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
-              <Upload className="w-4 h-4" />
+            <label className="min-h-[44px] px-4 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:border-[#B8893B] transition">
+              <Upload className="w-4 h-4 text-[#9E7430] dark:text-[#B8893B]" aria-hidden="true" />
               <span>Import JSON</span>
-              <input type="file" accept="application/json" onChange={handleImportJson} className="sr-only" />
+              <input
+                type="file"
+                accept="application/json"
+                onChange={handleImportJson}
+                className="sr-only"
+              />
             </label>
 
             <button
               type="button"
               onClick={resetProjectsToDefault}
-              className="min-h-[42px] px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="min-h-[44px] px-4 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:border-[#B8893B] transition"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4 text-[#9E7430] dark:text-[#B8893B]" aria-hidden="true" />
               <span>Reset Defaults</span>
             </button>
           </div>
         </div>
 
         {importFeedback && (
-          <p className="text-sm font-medium text-[#0369A8] dark:text-sky-300">{importFeedback}</p>
+          <p className="text-sm font-semibold text-[#166E47] dark:text-emerald-300">
+            {importFeedback}
+          </p>
         )}
 
         {/* Project Switcher */}
@@ -192,10 +202,10 @@ export const AdminPage: React.FC = () => {
               key={p.slug}
               type="button"
               onClick={() => setActiveSlug(p.slug)}
-              className={`min-h-[42px] px-4 rounded-xl text-sm font-semibold transition cursor-pointer ${
+              className={`min-h-[44px] px-4 rounded-full text-sm font-semibold transition cursor-pointer ${
                 activeSlug === p.slug
-                  ? 'bg-[#2E3192] text-white'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'
+                  ? 'bg-[#B8893B] text-[#0E1A33]'
+                  : 'bg-white dark:bg-[#111D36] border border-[#E6DFD2] dark:border-[#223254] text-[#0E1A33] dark:text-[#F7F3EC] hover:border-[#B8893B]'
               }`}
             >
               {p.name} ({p.units.length})
@@ -204,21 +214,21 @@ export const AdminPage: React.FC = () => {
         </div>
 
         {/* Unit / Plot Editor Table */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800">
-            <h2 className="font-display font-bold text-lg text-[#16183D] dark:text-white">
+        <div className="rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] overflow-hidden shadow-[0_8px_30px_rgba(14,26,51,0.08)]">
+          <div className="p-5 border-b border-[#E6DFD2] dark:border-[#223254]">
+            <h2 className="font-display font-semibold text-xl text-[#0E1A33] dark:text-[#F7F3EC]">
               {activeProject.name} — Units &amp; Pricing
             </h2>
           </div>
 
           {activeProject.units.length === 0 ? (
-            <p className="p-6 text-sm text-slate-500">
-              No units configured for this coming-soon project yet.
+            <p className="p-6 text-sm text-[#4A5568] dark:text-slate-300">
+              No units configured for this development yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500">
+                <thead className="bg-[#F7F3EC] dark:bg-[#0B1427] text-xs uppercase text-[#9E7430] dark:text-[#B8893B] border-b border-[#E6DFD2] dark:border-[#223254]">
                   <tr>
                     <th className="px-4 py-3">Unit / Plot</th>
                     <th className="px-4 py-3">Type</th>
@@ -226,33 +236,37 @@ export const AdminPage: React.FC = () => {
                     <th className="px-4 py-3">Price (NGN)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E6DFD2] dark:divide-[#223254]">
                   {activeProject.units.map((u) => {
                     const tName =
                       activeProject.types.find((t) => t.id === u.typeId)?.name || u.typeId;
                     return (
                       <tr key={u.id}>
-                        <td className="px-4 py-2.5 font-mono font-bold">{u.id}</td>
-                        <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{tName}</td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-4 py-3 font-bold text-[#0E1A33] dark:text-[#F7F3EC] tabular-nums">
+                          {u.id}
+                        </td>
+                        <td className="px-4 py-3 text-[#4A5568] dark:text-slate-300">{tName}</td>
+                        <td className="px-4 py-3">
                           <select
                             value={u.status}
+                            aria-label={`Status for ${u.id}`}
                             onChange={(e) =>
                               updateUnit(activeProject.slug, u.id, {
                                 status: e.target.value as Status,
                               })
                             }
                             style={{ borderLeftColor: STATUS_COLORS[u.status], borderLeftWidth: 4 }}
-                            className="min-h-[38px] px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold"
+                            className="min-h-[42px] px-3 rounded-[10px] border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC]/60 dark:bg-[#0B1427] text-sm font-semibold"
                           >
                             <option value="available">Available</option>
                             <option value="reserved">Reserved</option>
                             <option value="sold">Sold</option>
                           </select>
                         </td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-4 py-3">
                           <input
                             type="number"
+                            aria-label={`Price for ${u.id}`}
                             step={50000}
                             value={u.price}
                             onChange={(e) =>
@@ -260,9 +274,9 @@ export const AdminPage: React.FC = () => {
                                 price: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className="w-40 min-h-[38px] px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums"
+                            className="w-40 min-h-[42px] px-3 rounded-[10px] border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC]/60 dark:bg-[#0B1427] text-base tabular-nums"
                           />
-                          <span className="ml-2 text-xs text-slate-400 font-mono hidden sm:inline">
+                          <span className="ml-3 text-xs text-[#4A5568] dark:text-slate-300 tabular-nums hidden sm:inline">
                             {formatNaira(u.price)}
                           </span>
                         </td>
@@ -276,28 +290,28 @@ export const AdminPage: React.FC = () => {
         </div>
 
         {/* Saved Leads Log */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display font-bold text-lg text-[#16183D] dark:text-white">
+        <div className="rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] overflow-hidden shadow-[0_8px_30px_rgba(14,26,51,0.08)]">
+          <div className="p-5 border-b border-[#E6DFD2] dark:border-[#223254] flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display font-semibold text-xl text-[#0E1A33] dark:text-[#F7F3EC]">
               Saved Site Visit &amp; Referral Leads ({leads.length})
             </h2>
             <button
               type="button"
               onClick={handleExportLeadsCsv}
               disabled={leads.length === 0}
-              className="min-h-[38px] px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+              className="min-h-[40px] px-4 rounded-full border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC] dark:bg-[#0B1427] text-xs font-semibold disabled:opacity-40 cursor-pointer hover:border-[#B8893B] transition"
             >
               Export CSV
             </button>
           </div>
           {leads.length === 0 ? (
-            <p className="p-6 text-sm text-slate-500">
+            <p className="p-6 text-sm text-[#4A5568] dark:text-slate-300">
               No inquiries submitted in this browser session yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500">
+                <thead className="bg-[#F7F3EC] dark:bg-[#0B1427] text-xs uppercase text-[#9E7430] dark:text-[#B8893B] border-b border-[#E6DFD2] dark:border-[#223254]">
                   <tr>
                     <th className="px-4 py-3">Visitor</th>
                     <th className="px-4 py-3">Phone</th>
@@ -306,16 +320,20 @@ export const AdminPage: React.FC = () => {
                     <th className="px-4 py-3">Source</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E6DFD2] dark:divide-[#223254]">
                   {leads.map((lead) => (
                     <tr key={lead.id}>
-                      <td className="px-4 py-2.5 font-medium">{lead.fullName}</td>
-                      <td className="px-4 py-2.5 font-mono text-xs">{lead.phone}</td>
-                      <td className="px-4 py-2.5 text-xs">{lead.interestedIn}</td>
-                      <td className="px-4 py-2.5 text-xs">
+                      <td className="px-4 py-3 font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+                        {lead.fullName}
+                      </td>
+                      <td className="px-4 py-3 text-sm tabular-nums">{lead.phone}</td>
+                      <td className="px-4 py-3 text-sm">{lead.interestedIn}</td>
+                      <td className="px-4 py-3 text-sm">
                         {lead.preferredDay} · {lead.preferredTime}
                       </td>
-                      <td className="px-4 py-2.5 text-xs uppercase font-mono">{lead.source}</td>
+                      <td className="px-4 py-3 text-xs font-semibold uppercase text-[#9E7430] dark:text-[#B8893B]">
+                        {lead.source}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

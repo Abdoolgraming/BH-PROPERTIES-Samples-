@@ -2,37 +2,72 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root {
-  --bh-indigo: #2E3192;
-  --bh-blue: #0369A8;
-  --bh-tint: #E6F0F8;
-  --bh-ink: #16183D;
-  --bh-available: #16A394;
-  --bh-reserved: #E39A22;
-  --bh-sold: #6A6FB0;
-  --bh-whatsapp: #1FA855;
+  --bh-ivory: #F7F3EC;
+  --bh-surface: #FFFFFF;
+  --bh-divider: #E6DFD2;
+  --bh-navy: #0E1A33;
+  --bh-brass: #B8893B;
+  --bh-brass-hover: #9E7430;
+  --bh-emerald: #1F8A5B;
+  --bh-muted: #4A5568;
+}
+
+.dark {
+  --bh-ivory: #0B1427;
+  --bh-surface: #111D36;
+  --bh-divider: #223254;
+  --bh-navy: #F7F3EC;
+  --bh-brass: #B8893B;
+  --bh-brass-hover: #9E7430;
+  --bh-emerald: #1F8A5B;
+  --bh-muted: #CBD5E1;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    line-height: 1.55;
     scroll-behavior: smooth;
+    background-color: var(--bh-ivory);
+    color: var(--bh-navy);
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
     text-wrap: balance;
   }
+
+  h1, h2 {
+    letter-spacing: -0.02em;
+  }
+}
+
+.bh-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 320ms ease-out, transform 320ms ease-out;
+}
+
+.bh-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .bh-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

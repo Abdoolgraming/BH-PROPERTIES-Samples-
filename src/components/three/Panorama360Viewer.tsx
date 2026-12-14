@@ -273,19 +273,22 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
   return (
     <div
       ref={containerRef}
-      className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm"
+      role="region"
+      aria-label="Interior 360 degree preview"
+      data-hide-floating-wa="true"
+      className="rounded-[14px] overflow-hidden border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] shadow-[0_8px_30px_rgba(14,26,51,0.08)]"
     >
-      <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+      <div className="p-3.5 sm:p-4 bg-[#F7F3EC] dark:bg-[#0B1427] border-b border-[#E6DFD2] dark:border-[#223254] flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {safeRooms.map((rm, idx) => (
             <button
               key={rm.room}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer ${
+              className={`min-h-[44px] px-4 py-1.5 rounded-full text-sm font-semibold transition cursor-pointer ${
                 idx === activeIndex
-                  ? 'bg-[#2E3192] text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#E6F0F8] dark:hover:bg-slate-700'
+                  ? 'bg-[#B8893B] text-[#0E1A33]'
+                  : 'bg-white dark:bg-[#111D36] border border-[#E6DFD2] dark:border-[#223254] text-[#0E1A33] dark:text-[#F7F3EC] hover:border-[#B8893B]'
               }`}
             >
               {rm.room}
@@ -296,34 +299,34 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
         <button
           type="button"
           onClick={() => setResetSeed((s) => s + 1)}
-          className="min-h-[40px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[44px] px-4 rounded-full border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-xs font-semibold text-[#0E1A33] dark:text-[#F7F3EC] hover:border-[#B8893B] flex items-center gap-1.5 cursor-pointer transition"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#9E7430] dark:text-[#B8893B]" />
           <span>Reset view</span>
         </button>
       </div>
 
-      <div className="relative h-[300px] sm:h-[380px] touch-pan-y bg-slate-100 dark:bg-slate-800">
+      <div className="relative h-[300px] sm:h-[380px] touch-pan-y bg-[#F7F3EC] dark:bg-[#0B1427]">
         {webglSupported ? (
           <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-            <Compass className="w-9 h-9 text-[#2E3192] mb-2" />
-            <p className="font-display font-bold text-[#16183D] dark:text-white">
+            <Compass className="w-9 h-9 text-[#9E7430] dark:text-[#B8893B] mb-2" />
+            <p className="font-display font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
               {projectName} · {currentRoom.room}
             </p>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            <p className="text-sm text-[#4A5568] dark:text-slate-300 mt-1">
               360° interactive viewer requires WebGL support in your browser.
             </p>
           </div>
         )}
 
-        <div className="absolute bottom-3 left-3 bg-[#16183D]/85 text-white px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-2 pointer-events-none">
-          <Compass className="w-3.5 h-3.5 text-[#90CDF4]" />
+        <div className="absolute bottom-3 left-3 bg-[#0E1A33]/92 text-[#F7F3EC] px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 pointer-events-none">
+          <Compass className="w-3.5 h-3.5 text-[#B8893B]" />
           <span>
             {hasRealPhoto
               ? `${currentRoom.room} · Drag to look around 360°`
-              : `Sample interior (${currentRoom.room}) · Drag to look around 360°`}
+              : `360° interior model (${currentRoom.room}) · Drag to look around · [REPLACE: 360 photo]`}
           </span>
         </div>
       </div>

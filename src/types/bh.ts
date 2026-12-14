@@ -8,6 +8,7 @@ export interface UnitType {
   bathrooms?: number;
   price: number;
   planSvg?: string;
+  imageUrl?: string;
   description?: string;
 }
 

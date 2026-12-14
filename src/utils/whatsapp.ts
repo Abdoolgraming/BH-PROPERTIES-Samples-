@@ -105,17 +105,9 @@ export function generateReferralCode(fullName: string): string {
     .toUpperCase()
     .replace(/[^A-Z\s]/g, '');
   const parts = clean.split(/\s+/).filter(Boolean);
-  const initials =
-    parts.length >= 2
-      ? `${parts[0][0]}${parts[1][0]}`
-      : (parts[0] || 'BH').slice(0, 2).padEnd(2, 'H');
-
-  let hash = 0;
-  for (let i = 0; i < clean.length; i++) {
-    hash = (hash * 31 + clean.charCodeAt(i)) % 9000;
-  }
-  const digits = String(1000 + (hash || 4281)).slice(0, 4);
-  return `${initials}${digits}`;
+  const firstToken = (parts[0] || 'PARTNER').slice(0, 8);
+  const yearSuffix = String(new Date().getFullYear()).slice(-2);
+  return `BH-${firstToken}-${yearSuffix}`;
 }
 
 export function toVideoEmbedUrl(

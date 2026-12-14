@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { Building2, CheckCircle2, MapPin, ShieldCheck, UserRound } from 'lucide-react';
+import { Check, MapPin } from 'lucide-react';
 import { Link } from 'react-router';
 import { Layout } from '../components/bh/Layout';
-import { COMPANY_INFO } from '../config/siteConfig';
+import { COMPANY_INFO, OFFICE_MAP_URL } from '../config/siteConfig';
 
 export const AboutPage: React.FC = () => {
   useEffect(() => {
@@ -11,126 +11,157 @@ export const AboutPage: React.FC = () => {
 
   return (
     <Layout>
-      <section className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-12">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-4">
-          <p className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <section className="bg-white dark:bg-[#111D36] border-b border-[#E6DFD2] dark:border-[#223254] py-14 sm:py-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-4">
+          <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
             Corporate Profile · {COMPANY_INFO.registration}
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#16183D] dark:text-white">
+          <h1 className="font-display text-[36px] sm:text-[44px] font-semibold text-[#0E1A33] dark:text-[#F7F3EC] leading-[1.12] tracking-[-0.02em]">
             About {COMPANY_INFO.name}
           </h1>
-          <p className="text-lg text-slate-700 dark:text-slate-200 font-display font-semibold">
+          <p className="font-display text-xl text-[#0E1A33] dark:text-[#E6DFD2]">
             {COMPANY_INFO.tagline}
           </p>
-          <p className="text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+          <p className="text-base sm:text-lg text-[#4A5568] dark:text-slate-300 max-w-3xl leading-relaxed">
             {COMPANY_INFO.summary}
           </p>
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-        {/* Core Commitments */}
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 space-y-3">
-            <Building2 className="w-6 h-6 text-[#2E3192] dark:text-sky-400" />
-            <h2 className="font-display text-xl font-bold text-[#16183D] dark:text-white">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 lg:py-20 space-y-16">
+        {/* Core Commitments & Registered Identity (Editorial columns) */}
+        <div className="grid md:grid-cols-2 gap-10 pb-12 border-b border-[#E6DFD2] dark:border-[#223254]">
+          <div className="space-y-4">
+            <h2 className="font-display text-2xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
               What we focus on in Abuja
             </h2>
-            <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#16A394] shrink-0 mt-0.5" />
+            <ul className="space-y-3.5 text-base text-[#4A5568] dark:text-slate-300">
+              <li className="flex items-start gap-3">
+                <Check className="w-5 h-5 text-[#1F8A5B] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   Selected residential land and duplex plots starting with Hutu Crest Estate in FCT
                   Abuja.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#16A394] shrink-0 mt-0.5" />
+              <li className="flex items-start gap-3">
+                <Check className="w-5 h-5 text-[#1F8A5B] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  Transparent terms: 50% initial deposit with a non-interest payment plan for the
-                  balance.
+                  Transparent terms: 50% initial deposit with a 0% interest payment plan for the
+                  balance, documented in writing.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#16A394] shrink-0 mt-0.5" />
+              <li className="flex items-start gap-3">
+                <Check className="w-5 h-5 text-[#1F8A5B] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  Planned after-sales and property management support alongside our 5% referral
-                  programme.
+                  Guided Monday–Saturday site inspections, after-sales support, planned property
+                  management, and a 5% referral programme.
                 </span>
               </li>
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 space-y-3">
-            <ShieldCheck className="w-6 h-6 text-[#16A394]" />
-            <h2 className="font-display text-xl font-bold text-[#16183D] dark:text-white">
+          <div className="space-y-4">
+            <h2 className="font-display text-2xl font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
               Registered Office &amp; Corporate Identity
             </h2>
-            <div className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-              <p>
-                <span className="font-semibold text-[#16183D] dark:text-white">Legal Name:</span>{' '}
-                {COMPANY_INFO.name}
-              </p>
-              <p>
-                <span className="font-semibold text-[#16183D] dark:text-white">Registration:</span>{' '}
-                <span className="font-mono">{COMPANY_INFO.registration}</span>
-              </p>
-              <p className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-[#0369A8] shrink-0 mt-1" />
-                <span>{COMPANY_INFO.office}</span>
-              </p>
-              <p>
-                <span className="font-semibold text-[#16183D] dark:text-white">Email:</span>{' '}
-                {COMPANY_INFO.email}
-              </p>
-            </div>
+            <dl className="divide-y divide-[#E6DFD2] dark:divide-[#223254] text-base">
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#4A5568] dark:text-slate-300">Legal name</dt>
+                <dd className="font-semibold text-[#0E1A33] dark:text-[#F7F3EC] text-right">
+                  {COMPANY_INFO.name}
+                </dd>
+              </div>
+              <div className="py-3 flex justify-between gap-4">
+                <dt className="text-[#4A5568] dark:text-slate-300">Registration</dt>
+                <dd className="font-semibold text-[#9E7430] dark:text-[#B8893B] tabular-nums">
+                  {COMPANY_INFO.registration}
+                </dd>
+              </div>
+              <div className="py-3 space-y-1">
+                <dt className="text-[#4A5568] dark:text-slate-300">Head office</dt>
+                <dd className="font-medium text-[#0E1A33] dark:text-[#F7F3EC] flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-[#B8893B] shrink-0 mt-1" aria-hidden="true" />
+                  <span>{COMPANY_INFO.office}</span>
+                </dd>
+                <a
+                  href={OFFICE_MAP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] underline underline-offset-4 hover:text-[#9E7430]"
+                >
+                  Open in Google Maps
+                </a>
+              </div>
+              <div className="py-3 flex flex-wrap justify-between gap-2">
+                <dt className="text-[#4A5568] dark:text-slate-300">Email</dt>
+                <dd className="font-medium text-[#0E1A33] dark:text-[#F7F3EC]">
+                  {COMPANY_INFO.email}{' '}
+                  <span className="text-xs text-[#4A5568] dark:text-slate-400">
+                    {COMPANY_INFO.emailNotice}
+                  </span>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
 
-        {/* Leadership Placeholders (never inventing bios) */}
-        <div className="space-y-4">
+        {/* Operations & Client Desks */}
+        <div className="space-y-6">
           <div>
-            <h2 className="font-display text-2xl font-bold text-[#16183D] dark:text-white">
-              Leadership &amp; Advisory Team
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Team profiles and photographs can be inserted below directly from verified company
-              records.
+            <p className="text-sm font-semibold text-[#9E7430] dark:text-[#B8893B]">
+              Abuja Head Office Structure
             </p>
+            <h2 className="font-display text-[28px] font-semibold text-[#0E1A33] dark:text-[#F7F3EC] mt-1">
+              How our Mabushi teams support buyers
+            </h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-3 gap-8">
             {[
-              { role: 'Managing Director', slot: '[PLACEHOLDER — Name & Bio]' },
-              { role: 'Head of Sales & Client Advisory', slot: '[PLACEHOLDER — Name & Bio]' },
-              { role: 'Project & Site Operations', slot: '[PLACEHOLDER — Name & Bio]' },
+              {
+                role: 'Executive Management',
+                desk: 'Corporate Governance',
+                detail: 'Oversees corporate compliance, written contract schedules, and estate delivery.',
+              },
+              {
+                role: 'Client Advisory & Sales',
+                desk: 'Los Angeles Mall, Mabushi',
+                detail: 'Guides buyers on plot availability, 50% deposit terms, and 0% interest schedules.',
+              },
+              {
+                role: 'Site & Allocation Operations',
+                desk: 'Hutu Crest Field Team',
+                detail: 'Manages Monday–Saturday site inspections, plot pegs, and handover coordination.',
+              },
             ].map((member) => (
               <div
                 key={member.role}
-                className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-2"
+                className="pt-4 border-t-2 border-[#B8893B] space-y-2"
               >
-                <div className="w-11 h-11 rounded-full bg-[#E6F0F8] dark:bg-slate-800 flex items-center justify-center text-[#2E3192] dark:text-sky-400">
-                  <UserRound className="w-5 h-5" />
-                </div>
-                <p className="font-display font-bold text-base text-[#16183D] dark:text-white">
-                  {member.role}
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#9E7430] dark:text-[#B8893B]">
+                  {member.desk}
                 </p>
-                <p className="text-xs font-mono text-slate-500 dark:text-slate-400">{member.slot}</p>
+                <h3 className="font-display font-semibold text-xl text-[#0E1A33] dark:text-[#F7F3EC]">
+                  {member.role}
+                </h3>
+                <p className="text-base text-[#4A5568] dark:text-slate-300 leading-relaxed">
+                  {member.detail}
+                </p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 pt-2">
           <Link
             to="/developments/hutu-crest-estate"
-            className="min-h-[46px] px-5 rounded-xl bg-[#2E3192] hover:bg-[#232675] text-white font-semibold text-sm inline-flex items-center"
+            className="min-h-[48px] px-6 rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-base inline-flex items-center transition"
           >
             View Hutu Crest Estate
           </Link>
           <Link
             to="/contact"
-            className="min-h-[46px] px-5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold inline-flex items-center hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="min-h-[48px] px-6 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-[#0E1A33] dark:text-[#F7F3EC] text-base font-semibold inline-flex items-center hover:border-[#B8893B] transition"
           >
             Contact Our Abuja Office
           </Link>

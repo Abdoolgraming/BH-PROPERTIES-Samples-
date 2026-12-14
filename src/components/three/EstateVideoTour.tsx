@@ -52,16 +52,16 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
     () => [
       {
         id: 'aerial',
-        label: '01. Aerial approach',
+        label: 'Aerial approach',
         startSec: 0,
         endSec: 5,
-        caption: `Approaching ${project.name} in Abuja — wide estate boundary and structured road grid.`,
+        caption: `Approaching ${project.name} in Abuja — estate perimeter and structured road grid.`,
         camPos: [20, 15, 22],
         lookAt: [0, 0.5, 0],
       },
       {
         id: 'entrance',
-        label: '02. The entrance',
+        label: 'Gatehouse',
         startSec: 5,
         endSec: 10,
         caption: 'Controlled security gatehouse opening onto the 12-metre paved central boulevard.',
@@ -70,37 +70,37 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
       },
       {
         id: 'road',
-        label: '03. Main road',
+        label: 'Paved Boulevard',
         startSec: 10,
         endSec: 15,
-        caption: 'Gliding along the central avenue linking Terrace, Semi-Detached, and Detached plots.',
+        caption: 'Gliding along the central avenue linking 250 sqm, 300 sqm, and 600 sqm plot zones.',
         camPos: [0, 3.2, 8.5],
         lookAt: [0, 1.1, -6],
       },
       {
         id: 'plots',
-        label: '04. Available plots',
+        label: 'Plot Zones',
         startSec: 15,
         endSec: 20,
-        caption: 'Available residential plots demarcated with clear dimensions and road frontage.',
+        caption: 'Residential plot zones demarcated with clear dimensions and road frontage.',
         camPos: [-10, 6.2, -1],
         lookAt: [-2, 0.8, -4],
       },
       {
         id: 'homes',
-        label: '05. Homes taking shape',
+        label: 'Homes taking shape',
         startSec: 20,
         endSec: 25,
-        caption: 'Contemporary duplex silhouettes balanced with setback lawns and green cover.',
+        caption: 'Duplex envelopes balanced with setback lawns and green cover.',
         camPos: [10.5, 4.6, -7.5],
         lookAt: [2, 1.3, 1],
       },
       {
         id: 'next',
-        label: '06. Your next step',
+        label: 'Your next step',
         startSec: 25,
         endSec: 30,
-        caption: '50% initial deposit, interest-free balance plan, and guided site inspections in Abuja.',
+        caption: '50% initial deposit, 0% interest balance plan, and guided site inspections in Abuja.',
         camPos: [15, 11.5, 16],
         lookAt: [0, 0.5, 0],
       },
@@ -141,8 +141,8 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
 
     const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#F4F3EF');
-    scene.fog = new THREE.Fog('#F4F3EF', 32, 82);
+    scene.background = new THREE.Color('#F7F3EC');
+    scene.fog = new THREE.Fog('#F7F3EC', 32, 82);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
@@ -443,7 +443,7 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
 
   if (hasRealVideo && embeddedVideo) {
     return (
-      <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950">
+      <div className="rounded-xl overflow-hidden border border-[#E5DFD3] dark:border-slate-700 bg-slate-950 shadow-[0_4px_20px_rgba(22,24,61,0.08)]">
         {embeddedVideo.type === 'iframe' ? (
           <div className="aspect-video w-full">
             <iframe
@@ -469,67 +469,70 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
   return (
     <div
       ref={containerRef}
-      className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm"
+      role="region"
+      aria-label="Hutu Crest Estate 3D Guided Tour"
+      data-hide-floating-wa="true"
+      className="rounded-[14px] overflow-hidden border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] shadow-[0_8px_30px_rgba(14,26,51,0.08)]"
     >
-      <div className="relative h-[300px] sm:h-[400px] md:h-[440px] bg-slate-900">
+      <div className="relative h-[300px] sm:h-[400px] md:h-[440px] bg-[#0E1A33]">
         {webglSupported ? (
           <div ref={mountRef} className="w-full h-full" />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white bg-[#16183D]">
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-[#F7F3EC] bg-[#0E1A33]">
             <Film className="w-10 h-10 mb-3 opacity-80" />
-            <p className="font-display text-lg font-bold">{project.name} Guided Tour</p>
+            <p className="font-display text-lg font-semibold">{project.name} Guided Tour</p>
             <p className="text-sm text-slate-300 max-w-md mt-1">{activeChapter.caption}</p>
           </div>
         )}
 
         {/* Prominent initial Play button */}
         {!hasStarted && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/55 p-4 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0E1A33]/60 p-4 text-center">
             <button
               type="button"
               onClick={handleTogglePlay}
-              className="min-h-[52px] px-6 py-3 rounded-lg bg-white text-[#16183D] font-semibold shadow-lg hover:bg-slate-100 transition flex items-center gap-2.5 cursor-pointer"
-              aria-label="Play estate 3D video tour"
+              className="min-h-[52px] px-6 py-3 rounded-full bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold shadow-lg transition flex items-center gap-2.5 cursor-pointer"
+              aria-label="Play estate 3D tour"
             >
-              <Play className="w-5 h-5 fill-current text-[#16183D]" />
-              <span>Play 3D Estate Tour (00:30)</span>
+              <Play className="w-5 h-5 fill-current" />
+              <span>Play Guided Tour (00:30)</span>
             </button>
-            <span className="mt-2.5 text-xs font-medium text-slate-200 bg-slate-900/85 px-3 py-1 rounded">
-              Sample 3D fly-through — replace with drone footage in videoUrl
+            <span className="mt-2.5 text-xs font-medium text-[#F7F3EC] bg-[#0E1A33]/90 px-3 py-1 rounded-full">
+              Interactive 3D architectural tour · [REPLACE: drone video URL]
             </span>
           </div>
         )}
 
         {/* Top badge */}
         <div className="absolute top-3 left-3 flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded text-xs font-medium bg-slate-900/85 text-white">
-            Sample 3D Tour
+          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#0E1A33]/90 text-[#F7F3EC]">
+            3D Estate Tour
           </span>
         </div>
 
         {/* Live Subtitle bar */}
-        <div className="absolute bottom-3 left-3 right-3 bg-slate-900/90 text-white rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3">
+        <div className="absolute bottom-3 left-3 right-3 bg-[#0E1A33]/92 text-[#F7F3EC] rounded-[14px] px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#B8893B]">
               {activeChapter.label}
             </p>
             <p className="text-xs sm:text-sm text-white truncate">{activeChapter.caption}</p>
           </div>
-          <span className="text-xs font-mono tabular-nums shrink-0 text-slate-200">
+          <span className="text-xs tabular-nums shrink-0 text-slate-200 font-semibold">
             {formatSec(currentTime)} / 00:{TOTAL_DURATION}
           </span>
         </div>
       </div>
 
-      {/* Controls & Chapter Chips */}
-      <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-3">
+      {/* Controls & Chapter Pills */}
+      <div className="p-4 bg-[#F7F3EC] dark:bg-[#0B1427] border-t border-[#E6DFD2] dark:border-[#223254] space-y-3">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="min-h-[44px] px-4 rounded-lg bg-[#2E3192] hover:bg-[#232675] text-white font-medium text-sm flex items-center gap-2 shrink-0 cursor-pointer"
+            className="min-h-[44px] px-5 rounded-full bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-sm flex items-center gap-2 shrink-0 cursor-pointer"
           >
-            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
 
@@ -546,7 +549,7 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
               setCurrentTime(val);
             }}
             aria-label="Scrub video tour timeline"
-            className="w-full accent-[#2E3192] cursor-pointer"
+            className="w-full accent-[#B8893B] cursor-pointer"
           />
 
           <button
@@ -557,14 +560,14 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
               setCurrentTime(0);
               setIsPlaying(false);
             }}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-[#0E1A33] dark:text-[#F7F3EC] hover:border-[#B8893B] cursor-pointer"
             aria-label="Restart tour"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Tour chapters">
           {chapters.map((ch) => {
             const isActive = activeChapter.id === ch.id;
             return (
@@ -572,10 +575,10 @@ export const EstateVideoTour: React.FC<EstateVideoTourProps> = ({ project }) => 
                 key={ch.id}
                 type="button"
                 onClick={() => handleJumpChapter(ch.startSec)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                   isActive
-                    ? 'bg-[#2E3192] text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#E6F0F8] dark:hover:bg-slate-700'
+                    ? 'bg-[#0E1A33] text-[#F7F3EC] dark:bg-[#B8893B] dark:text-[#0E1A33]'
+                    : 'bg-white dark:bg-[#111D36] border border-[#E6DFD2] dark:border-[#223254] text-[#0E1A33] dark:text-[#F7F3EC] hover:border-[#B8893B]'
                 }`}
               >
                 {ch.label}

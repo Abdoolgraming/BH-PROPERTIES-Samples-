@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
-import { Check, Copy, Gift, MessageCircle } from 'lucide-react';
-import { Link } from 'react-router';
+import { Check, Copy, MessageCircle } from 'lucide-react';
 import { COMPANY_INFO } from '../../config/siteConfig';
 import { buildWhatsAppLink, generateReferralCode, trackEvent } from '../../utils/whatsapp';
 
-interface ReferralWidgetProps {
-  compact?: boolean;
-}
-
-export const ReferralWidget: React.FC<ReferralWidgetProps> = ({ compact = false }) => {
+export const ReferralWidget: React.FC = () => {
   const [name, setName] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const code = name.trim().length >= 2 ? generateReferralCode(name) : 'BH2026';
-  const shareMessage = `Hello! I recommend checking out ${COMPANY_INFO.name} in Abuja (Hutu Crest Estate — plots from ₦6,500,000 with 50% deposit and non-interest balance). Use my referral code ${code} when you speak with their team or visit ${COMPANY_INFO.website}.`;
+  const hasName = name.trim().length >= 2;
+  const code = hasName ? generateReferralCode(name) : 'BH-YOURNAME-26';
+  const siteUrl =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : COMPANY_INFO.website;
+
+  const shareMessage = `Hello! I recommend checking out ${COMPANY_INFO.name} in Abuja (Hutu Crest Estate — plots from ₦6,500,000 with 50% initial deposit and 0% interest balance). Use my referral code ${code} when you speak with their team or visit ${siteUrl}.`;
 
   const handleCopy = async () => {
     try {
@@ -26,80 +27,76 @@ export const ReferralWidget: React.FC<ReferralWidgetProps> = ({ compact = false 
   };
 
   return (
-    <div className="rounded-xl bg-[#16183D] text-white p-6 sm:p-8 border border-slate-800">
-      <div className="grid lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-6 space-y-3">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-            <Gift className="w-4 h-4 text-slate-300" />
-            <span>Refer and earn 5%</span>
-          </p>
-          <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-            Share Abuja opportunities and earn a 5% referral reward
-          </h3>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Introduce a buyer to BH Properties Ltd. When they reserve and complete a qualifying
-            purchase at Hutu Crest Estate, you earn 5% referral commission.
-          </p>
-          {compact && (
-            <div className="pt-1">
-              <Link
-                to="/refer"
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white hover:text-slate-200 underline underline-offset-4"
-              >
-                Open full referral partner page &rarr;
-              </Link>
-            </div>
-          )}
+    <div className="grid lg:grid-cols-12 gap-8 items-start border-y border-[#E6DFD2] dark:border-[#223254] py-8">
+      <div className="lg:col-span-5 space-y-3">
+        <h2 className="font-display text-2xl sm:text-[1.875rem] font-semibold text-[#0E1A33] dark:text-[#F7F3EC]">
+          Create your referral code
+        </h2>
+        <p className="text-base text-[#4A5568] dark:text-slate-300 leading-relaxed">
+          Enter your name to generate a personalised code, then copy or share your message on
+          WhatsApp. When a referred buyer completes a qualifying purchase at Hutu Crest Estate, you
+          earn 5% commission.
+        </p>
+      </div>
+
+      <div className="lg:col-span-7 space-y-4">
+        <div>
+          <label
+            htmlFor="ref-name-input"
+            className="block text-sm font-semibold text-[#0E1A33] dark:text-[#F7F3EC] mb-1.5"
+          >
+            Your full name
+          </label>
+          <input
+            id="ref-name-input"
+            type="text"
+            placeholder="e.g. Amina Mohammed"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full min-h-[48px] px-4 rounded-[14px] border border-[#E6DFD2] dark:border-[#223254] bg-white dark:bg-[#111D36] text-[#0E1A33] dark:text-[#F7F3EC] text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E1A33] focus-visible:ring-offset-2"
+          />
         </div>
 
-        <div className="lg:col-span-6 rounded-xl bg-white/5 border border-white/10 p-4 sm:p-5 space-y-3.5">
-          <div>
-            <label
-              htmlFor="ref-name-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
-            >
-              Your name (creates your sample code)
-            </label>
-            <input
-              id="ref-name-input"
-              type="text"
-              placeholder="Enter your full name..."
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 rounded-lg bg-white text-[#16183D] text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
-            />
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#0E1A33] text-[#F7F3EC] px-4 py-3.5">
+          <span className="text-sm text-slate-300">Personalised referral code</span>
+          <span className="text-lg font-bold tracking-wide text-[#D9B26F] tabular-nums">
+            {code}
+          </span>
+        </div>
 
-          <div className="flex items-center justify-between bg-slate-950/60 rounded-lg px-3.5 py-2.5 border border-white/10">
-            <span className="text-xs text-slate-300">Your Referral Code</span>
-            <span className="font-mono text-lg font-bold tracking-wider text-white">{code}</span>
-          </div>
-
-          <p className="text-xs text-slate-300 bg-black/25 rounded-lg p-3 leading-relaxed">
+        <div className="rounded-[14px] bg-white dark:bg-[#111D36] border border-[#E6DFD2] dark:border-[#223254] p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#4A5568] dark:text-slate-400 mb-1.5">
+            Message preview
+          </p>
+          <p className="text-sm text-[#0E1A33] dark:text-[#F7F3EC] leading-relaxed break-words">
             {shareMessage}
           </p>
+        </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex-1 min-h-[44px] px-4 rounded-lg bg-white text-[#16183D] hover:bg-slate-100 font-semibold text-sm inline-flex items-center justify-center gap-2 transition cursor-pointer"
-            >
-              {copied ? <Check className="w-4 h-4 text-[#2E6F5E]" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Message copied' : 'Copy my message'}</span>
-            </button>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="min-h-[48px] px-4 rounded-[14px] bg-[#B8893B] hover:bg-[#9E7430] text-[#0E1A33] font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E1A33] focus-visible:ring-offset-2"
+          >
+            {copied ? (
+              <Check className="w-4 h-4 shrink-0 text-[#0E1A33]" aria-hidden="true" />
+            ) : (
+              <Copy className="w-4 h-4 shrink-0 text-[#0E1A33]" aria-hidden="true" />
+            )}
+            <span>{copied ? 'Copied' : 'Copy message'}</span>
+          </button>
 
-            <a
-              href={buildWhatsAppLink(shareMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent('WhatsAppClick', { source: 'referral_widget' })}
-              className="min-h-[44px] px-4 rounded-lg border border-white/25 hover:bg-white/10 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Share</span>
-            </a>
-          </div>
+          <a
+            href={buildWhatsAppLink(shareMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent('WhatsAppClick', { source: 'referral_widget' })}
+            className="min-h-[48px] px-4 rounded-[14px] border border-[#0E1A33] dark:border-[#E6DFD2] text-[#0E1A33] dark:text-[#F7F3EC] hover:bg-white dark:hover:bg-[#111D36] font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E1A33] focus-visible:ring-offset-2"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Share</span>
+          </a>
         </div>
       </div>
     </div>

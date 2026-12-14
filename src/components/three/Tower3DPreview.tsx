@@ -244,17 +244,19 @@ export const Tower3DPreview: React.FC<Tower3DPreviewProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative h-[320px] sm:h-[390px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+      role="region"
+      aria-label={`${project.name} 3D building preview`}
+      className="relative h-[320px] sm:h-[390px] rounded-[14px] overflow-hidden border border-[#E6DFD2] dark:border-[#223254] bg-[#F7F3EC] dark:bg-[#111D36] shadow-[0_8px_30px_rgba(14,26,51,0.08)]"
     >
       {webglSupported ? (
         <div ref={mountRef} className="w-full h-full cursor-pointer" />
       ) : (
-        <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm text-slate-600 dark:text-slate-300">
-          Sample Tower 3D model requires WebGL. Use the floor selector grid beside it to inspect units.
+        <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm text-[#4A5568] dark:text-slate-300">
+          3D building model requires WebGL. Use the floor selector grid beside it to inspect units.
         </div>
       )}
-      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#16183D]/85 text-white text-xs font-medium pointer-events-none">
-        Sample 3D Building · Click any floor wing
+      <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0E1A33]/90 border border-[#B8893B]/40 text-white text-xs font-medium pointer-events-none">
+        3D Building View · Tap any floor wing
       </div>
     </div>
   );
