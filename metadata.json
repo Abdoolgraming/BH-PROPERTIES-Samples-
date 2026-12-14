@@ -1,0 +1,6 @@
+{
+  "name": "Watsi for Developments",
+  "description": "AI conversational sales agents, live unit inventory, and automated showroom scheduling on WhatsApp for real estate developments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
